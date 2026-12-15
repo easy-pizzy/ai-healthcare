@@ -4,11 +4,28 @@ import { AdminLayout } from './components/AdminLayout';
 import { Dashboard } from './pages/Dashboard';
 import { MemberManagement } from './pages/MemberManagement';
 import { HealthInfoManagement } from './pages/HealthInfoManagement';
+import { AdminLogin } from './pages/AdminLogin';
+import { PostManagement } from './pages/PostManagement';
+import { InquiryManagement } from './pages/InquiryManagement';
+import { BlogPage } from './pages/BlogPage';
+import { NoticePage } from './pages/NoticePage';
 
 export const router = createBrowserRouter([
   {
     path: '/',
     Component: HomePage
+  },
+  {
+    path: '/blog',
+    Component: BlogPage
+  },
+  {
+    path: '/notices',
+    Component: NoticePage
+  },
+  {
+    path: '/admin/login',
+    Component: AdminLogin
   },
   {
     path: '/admin',
@@ -25,6 +42,18 @@ export const router = createBrowserRouter([
       {
         path: 'health',
         Component: HealthInfoManagement
+      },
+      {
+        path: 'blog',
+        element: <PostManagement key="blog" kind="blog" />
+      },
+      {
+        path: 'notices',
+        element: <PostManagement key="notice" kind="notice" />
+      },
+      {
+        path: 'inquiries',
+        Component: InquiryManagement
       }
     ]
   }

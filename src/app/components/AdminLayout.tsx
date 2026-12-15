@@ -1,12 +1,33 @@
-import { Heart, LayoutDashboard, Users, Activity, Bell, User, LogOut, Menu, X } from 'lucide-react';
-import { Link, Outlet, useLocation } from 'react-router';
-import { useState } from 'react';
+import { Heart, LayoutDashboard, Users, Activity, Bell, User, LogOut, Menu, X, FileText, Megaphone, MessageSquare } from 'lucide-react';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { isLoggedIn, logout } from '../lib/adminAuth';
+import { listInquiries, onStoreChange } from '../lib/contentStore';
 
 export function AdminLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
 
-  const menuItems = [
+  // 미답변 문의 개수 (사이드바 · 알림 배지)
+  useEffect(() => {
+    const load = () => listInquiries().then((list) => setPendingCount(list.filter((q) => q.status === 'pending').length));
+    load();
+    return onStoreChange(load);
+  }, []);
+
+  // 로그인하지 않았으면 로그인 화면으로
+  if (!isLoggedIn()) {
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+  }
+
+  const handleLogout = () => {
+    logout();
+    navigate('/admin/login', { replace: true });
+  };
+
+  const menuItems: { path: string; icon: typeof Users; label: string; badge?: number; section?: string }[] = [
     {
       path: '/admin',
       icon: LayoutDashboard,
@@ -21,12 +42,30 @@ export function AdminLayout() {
       path: '/admin/health',
       icon: Activity,
       label: '건강 정보 관리'
+    },
+    {
+      path: '/admin/notices',
+      icon: Megaphone,
+      label: '공지사항 관리',
+      section: '콘텐츠'
+    },
+    {
+      path: '/admin/blog',
+      icon: FileText,
+      label: '블로그 관리'
+    },
+    {
+      path: '/admin/inquiries',
+      icon: MessageSquare,
+      label: '문의 관리',
+      badge: pendingCount,
+      section: '고객 지원'
     }
   ];
 
   const isActive = (path: string) => {
     if (path === '/admin') {
-      return location.pathname === '/admin';
+      return location.pathname.replace(/\/$/, '') === '/admin';
     }
     return location.pathname.startsWith(path);
   };
@@ -54,10 +93,15 @@ export function AdminLayout() {
             </div>
 
             <div className="flex items-center gap-4">
-              <button className="relative p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+              <Link
+                to="/admin/inquiries"
+                aria-label={pendingCount ? `미답변 문의 ${pendingCount}건` : '알림'}
+                title={pendingCount ? `미답변 문의 ${pendingCount}건` : '새 알림 없음'}
+                className="relative p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              >
                 <Bell className="w-5 h-5" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-              </button>
+                {pendingCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>}
+              </Link>
               <div className="flex items-center gap-2 pl-4 border-l border-gray-200">
                 <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
                   <User className="w-4 h-4 text-emerald-600" />
@@ -67,13 +111,15 @@ export function AdminLayout() {
                   <p className="text-xs text-gray-500">하동군 보건소</p>
                 </div>
               </div>
-              <Link
-                to="/"
+              <button
+                type="button"
+                onClick={handleLogout}
                 className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                 title="로그아웃"
+                aria-label="로그아웃"
               >
                 <LogOut className="w-5 h-5" />
-              </Link>
+              </button>
             </div>
           </div>
         </div>
@@ -84,16 +130,19 @@ export function AdminLayout() {
         <aside
           className={`${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          } lg:translate-x-0 fixed lg:sticky top-16 left-0 z-40 w-64 h-[calc(100vh-4rem)] bg-white border-r border-gray-200 transition-transform duration-300 ease-in-out`}
+          } lg:translate-x-0 fixed lg:sticky top-16 left-0 z-40 w-64 shrink-0 h-[calc(100vh-4rem)] bg-white border-r border-gray-200 transition-transform duration-300 ease-in-out`}
         >
-          <nav className="p-4 space-y-2">
+          <nav className="p-4 space-y-1 overflow-y-auto max-h-[calc(100%-9rem)]">
             {menuItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.path);
 
               return (
+                <div key={item.path}>
+                {item.section && (
+                  <p className="px-4 pt-4 pb-1 text-xs font-medium text-gray-400">{item.section}</p>
+                )}
                 <Link
-                  key={item.path}
                   to={item.path}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
@@ -103,8 +152,14 @@ export function AdminLayout() {
                   }`}
                 >
                   <Icon className={`w-5 h-5 ${active ? 'text-emerald-600' : 'text-gray-400'}`} />
-                  <span>{item.label}</span>
+                  <span className="flex-1">{item.label}</span>
+                  {!!item.badge && (
+                    <span className="min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-xs font-medium flex items-center justify-center">
+                      {item.badge}
+                    </span>
+                  )}
                 </Link>
+                </div>
               );
             })}
           </nav>
@@ -132,7 +187,7 @@ export function AdminLayout() {
         )}
 
         {/* Main Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
           <Outlet />
         </main>
       </div>

@@ -3,6 +3,7 @@ import { HealthChart } from '../components/HealthChart';
 import { SeniorList } from '../components/SeniorList';
 import { RecentActivities } from '../components/RecentActivities';
 import { NoticeBoard } from '../components/NoticeBoard';
+import { ContentOverview } from '../components/ContentOverview';
 
 export function Dashboard() {
   return (
@@ -11,6 +12,8 @@ export function Dashboard() {
         <h1 className="text-3xl font-bold text-gray-900 mb-2">메인 대시보드</h1>
         <p className="text-gray-600">스마트 경로당 헬스케어 통합 관리 시스템</p>
       </div>
+
+      <ContentOverview />
 
       <DashboardStats />
 

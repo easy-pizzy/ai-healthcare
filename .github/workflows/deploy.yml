@@ -28,8 +28,16 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: 'true'
-      # /admin 같은 주소로 바로 들어오거나 새로고침해도 404가 나지 않도록
-      - run: cp dist/index.html dist/404.html
+      # /admin 같은 하위 주소로 바로 들어오거나 새로고침해도 404 없이 열리도록
+      # 각 화면 주소에 index.html 복사본을 둡니다. (화면을 추가하면 아래 목록에도 추가)
+      - name: Create page copies for each route
+        run: |
+          for route in blog notices admin admin/login admin/members admin/health admin/blog admin/notices admin/inquiries; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
+          # 목록에 없는 잘못된 주소용 예비 페이지
+          cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

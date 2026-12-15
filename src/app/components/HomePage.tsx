@@ -1,19 +1,15 @@
 import { Heart, Shield, BarChart3, Users, Smartphone, Bell, CheckCircle, ArrowRight, Phone, MapPin, Clock, Mail, ClipboardList, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router';
-import { motion, MotionConfig } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import { Reveal, RevealGroup, RevealItem } from './Reveal';
 import { Typewriter } from './Typewriter';
 import { EmailInquiryModal } from './EmailInquiryModal';
 import { GoogleFormInquiryModal } from './GoogleFormInquiryModal';
 import { KakaoChatModal } from './KakaoChatModal';
 import { AiChatbotWidget } from './AiChatbotWidget';
+import { NewsSection } from './NewsSection';
+import { SiteFooter, SiteHeader, useScrollToHash } from './SiteLayout';
 import { useState } from 'react';
-
-const scrollToTop = (e: React.MouseEvent<HTMLAnchorElement>) => {
-  e.preventDefault();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  history.replaceState(null, '', window.location.pathname);
-};
 
 const scrollToContact = () => {
   document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -56,46 +52,13 @@ const CONTACT_CTAS = [
 
 export function HomePage() {
   const [openModal, setOpenModal] = useState<'email' | 'googleForm' | 'kakao' | null>(null);
+  useScrollToHash(); // 다른 페이지에서 '기능' 등 메뉴를 눌러 들어온 경우 해당 영역으로 이동
 
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-white overflow-x-clip">
-      {/* Navigation */}
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="bg-white border-b border-gray-200 sticky top-0 z-50"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <div className="bg-emerald-500 p-2 rounded-lg">
-                <Heart className="w-6 h-6 text-white" fill="white" />
-              </div>
-              <div>
-                <h1 className="font-bold text-lg text-gray-900">하동군 스마트 경로당</h1>
-                <p className="text-xs text-gray-500">헬스케어 포털</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <a href="#about" onClick={scrollToTop} className="text-sm font-medium text-gray-700 hover:text-gray-900">
-                소개
-              </a>
-              <a href="#features" className="text-sm font-medium text-gray-700 hover:text-gray-900">
-                기능
-              </a>
-              <a href="#access" className="text-sm font-medium text-gray-700 hover:text-gray-900">
-                접속하기
-              </a>
-              <Link to="/admin" className="bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-600 transition-colors">
-                로그인
-              </Link>
-            </div>
-          </div>
-        </div>
-      </motion.nav>
+      {/* Navigation (블로그·공지사항 페이지와 공통) */}
+      <SiteHeader />
 
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-emerald-50 via-white to-blue-50 py-20">
@@ -347,6 +310,9 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* 공지사항 · 블로그 (각각 한 줄씩) */}
+      <NewsSection />
+
       {/* Contact Section */}
       <section id="contact" className="py-20 bg-gray-50 scroll-mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -431,53 +397,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-gray-300 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealGroup className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-            <RevealItem className="col-span-1 md:col-span-2">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="bg-emerald-500 p-2 rounded-lg">
-                  <Heart className="w-5 h-5 text-white" fill="white" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-white">하동군 스마트 경로당</h3>
-                  <p className="text-xs text-gray-400">헬스케어 포털</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-400 leading-relaxed">
-                하동군 어르신들의 건강하고 행복한 일상을 위한<br />
-                스마트 헬스케어 통합 관리 시스템
-              </p>
-            </RevealItem>
-
-            <RevealItem>
-              <h4 className="font-bold text-white mb-4">바로가기</h4>
-              <ul className="space-y-2 text-sm">
-                <li><a href="#about" onClick={scrollToTop} className="hover:text-white transition-colors">소개</a></li>
-                <li><a href="#features" className="hover:text-white transition-colors">기능</a></li>
-                <li><a href="#access" className="hover:text-white transition-colors">접속하기</a></li>
-                <li><a href="#contact" className="hover:text-white transition-colors">문의하기</a></li>
-              </ul>
-            </RevealItem>
-
-            <RevealItem>
-              <h4 className="font-bold text-white mb-4">고객지원</h4>
-              <ul className="space-y-2 text-sm">
-                <li><a href="#faq" className="hover:text-white transition-colors">자주 묻는 질문</a></li>
-                <li><a href="#privacy" className="hover:text-white transition-colors">개인정보처리방침</a></li>
-                <li><a href="#terms" className="hover:text-white transition-colors">이용약관</a></li>
-              </ul>
-            </RevealItem>
-          </RevealGroup>
-
-          <div className="border-t border-gray-800 pt-8">
-            <p className="text-sm text-gray-400 text-center">
-              © 2026 하동군청. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
+      {/* Footer (공통) */}
+      <SiteFooter />
       <EmailInquiryModal open={openModal === 'email'} onOpenChange={(o) => setOpenModal(o ? 'email' : null)} />
       <GoogleFormInquiryModal open={openModal === 'googleForm'} onOpenChange={(o) => setOpenModal(o ? 'googleForm' : null)} />
       <KakaoChatModal open={openModal === 'kakao'} onOpenChange={(o) => setOpenModal(o ? 'kakao' : null)} />

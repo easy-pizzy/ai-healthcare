@@ -1,3 +1,5 @@
+import { createInquiry } from './contentStore';
+
 export interface InquiryPayload {
   name: string;
   email: string;
@@ -35,6 +37,17 @@ export async function sendInquiry(payload: InquiryPayload): Promise<void> {
       payload.message,
     ].join('\n'),
   };
+
+  // 관리자 페이지 > 문의 관리에 보이도록 저장 (나중에 Supabase inquiries 테이블로 저장됨)
+  await createInquiry({
+    category: payload.category || '이메일 문의',
+    name: payload.name,
+    email: payload.email,
+    phone: payload.phone,
+    organization: payload.organization || '',
+    subject: payload.subject,
+    message: payload.message,
+  });
 
   if (!EMAIL_SENDING_ENABLED) {
     // 발송 직전 단계: 여기서 실제 전송 코드를 호출하면 됩니다.

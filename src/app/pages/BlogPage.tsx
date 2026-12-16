@@ -9,10 +9,11 @@ import { formatDate, listPosts, onStoreChange, type Post } from '../lib/contentS
 export function BlogPage() {
   const [params] = useSearchParams();
   const id = params.get('id');
+  const [failed, setFailed] = useState(false);
   const [posts, setPosts] = useState<Post[] | null>(null);
 
   useEffect(() => {
-    const load = () => listPosts('blog').then((l) => setPosts(l.filter((p) => p.status === 'published')));
+    const load = () => listPosts('blog', true).then(rows => { setPosts(rows); setFailed(false); }).catch(() => setFailed(true));
     load();
     return onStoreChange(load);
   }, []);
@@ -23,7 +24,7 @@ export function BlogPage() {
 
   return (
     <SubPageLayout title="블로그" description="어르신 건강 정보와 스마트 경로당 소식을 전해드립니다">
-      {posts === null ? null : id ? <BlogDetail posts={posts} id={id} /> : <BlogList posts={posts} />}
+      {failed ? <p role="alert">블로그를 불러오지 못했습니다.</p> : posts === null ? null : id ? <BlogDetail posts={posts} id={id} /> : <BlogList posts={posts} />}
     </SubPageLayout>
   );
 }

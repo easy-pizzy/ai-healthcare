@@ -1,3 +1,4 @@
+import { db } from '../lib/supabase';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Edit, Eye, FileText, ImagePlus, Megaphone, Pin, Plus, Search, Trash2, X } from 'lucide-react';
 import { PostThumbnail } from '../components/PostThumbnail';
@@ -5,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../compon
 import {
   POST_KIND_LABEL,
   POST_STATUS_LABEL,
-  deletePost,
+  deletePost, importBlogs,
   formatDate,
   imageFileToThumbnail,
   listPosts,
@@ -27,13 +28,22 @@ export function PostManagement({ kind }: { kind: PostKind }) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
+  const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<Post | 'new' | null>(null);
   const [preview, setPreview] = useState<Post | null>(null);
 
   useEffect(() => {
-    const load = () => listPosts(kind).then(setPosts);
+    let version = 0;
+    setPosts([]);
+    const load = () => {
+      const current = ++version;
+      listPosts(kind).then(rows => {
+        if (version === current) { setPosts(rows); setFailed(false); }
+      }).catch(() => { if (version === current) setFailed(true); });
+    };
     load();
-    return onStoreChange(load);
+    const stop = onStoreChange(load);
+    return () => { version++; stop(); };
   }, [kind]);
 
   const visible = useMemo(
@@ -57,7 +67,7 @@ export function PostManagement({ kind }: { kind: PostKind }) {
 
   const onDelete = async (p: Post) => {
     if (!window.confirm(`"${p.title}" 글을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`)) return;
-    await deletePost(p.id);
+    try { await deletePost(p); } catch { alert('삭제하지 못했습니다. 연결과 권한을 확인하세요.'); }
   };
 
   return (
@@ -66,6 +76,14 @@ export function PostManagement({ kind }: { kind: PostKind }) {
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">{title}</h1>
           <p className="text-gray-600">{desc}</p>
+          {kind === 'blog' && <p className="mt-2 text-sm text-gray-600">
+            {db ? '저장 위치 · Supabase' : '저장 위치 · 이 브라우저 (Supabase 미연결)'}
+            {db && <button type="button" className="ml-3 text-emerald-700 underline"
+              onClick={() => importBlogs().catch(() => alert('복사하지 못했습니다. 연결과 권한을 확인하세요.'))}>
+              기존 글 가져오기
+            </button>}
+          </p>}
+          {failed && <p role="alert">글을 불러오지 못했습니다. 연결을 확인한 뒤 새로고침해 주세요.</p>}
         </div>
         <button
           type="button"
@@ -210,17 +228,23 @@ function PostEditor({ kind, post, open, onClose }: { kind: PostKind; post: Post 
     if (!title.trim()) return setError('제목을 입력해 주세요.');
     if (status === 'published' && !content.trim()) return setError('게시하려면 내용을 입력해 주세요.');
     setSaving(true);
-    await savePost({
-      id: post?.id,
-      kind,
-      title: title.trim(),
-      content: content.trim(),
-      pinned,
-      thumbnail: kind === 'blog' ? thumbnail : undefined,
-      status,
-      author: post?.author ?? '관리자',
-    });
-    setSaving(false);
+    try {
+      await savePost({
+        id: post?.id,
+        kind,
+        title: title.trim(),
+        content: content.trim(),
+        pinned,
+        thumbnail: kind === 'blog' ? thumbnail : undefined,
+        status,
+        author: post?.author ?? '관리자',
+      });
+    } catch {
+      setError('저장하지 못했습니다. 연결과 관리자 권한을 확인한 뒤 다시 시도하세요.');
+      return;
+    } finally {
+      setSaving(false);
+    }
     onClose();
   };
 

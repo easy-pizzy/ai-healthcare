@@ -1,7 +1,8 @@
-import { Heart, LayoutDashboard, Users, Activity, Bell, User, LogOut, Menu, X, FileText, Megaphone, MessageSquare } from 'lucide-react';
+import { ServiceLogo } from './ServiceLogo';
+import { LayoutDashboard, Users, Activity, Bell, User, LogOut, Menu, X, FileText, Megaphone, MessageSquare } from 'lucide-react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { useEffect, useState } from 'react';
-import { isLoggedIn, logout } from '../lib/adminAuth';
+import { useAdmin, logout } from '../lib/adminAuth';
 import { listInquiries, onStoreChange } from '../lib/contentStore';
 
 export function AdminLayout() {
@@ -18,12 +19,14 @@ export function AdminLayout() {
   }, []);
 
   // 로그인하지 않았으면 로그인 화면으로
-  if (!isLoggedIn()) {
+  const allowed = useAdmin();
+  if (allowed === null) return null;
+  if (!allowed) {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   }
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    try { await logout(); } catch { return alert('로그아웃에 실패했습니다. 다시 시도해 주세요.'); }
     navigate('/admin/login', { replace: true });
   };
 
@@ -83,9 +86,7 @@ export function AdminLayout() {
               >
                 {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
-              <div className="bg-emerald-500 p-2 rounded-lg">
-                <Heart className="w-6 h-6 text-white" fill="white" />
-              </div>
+              <ServiceLogo />
               <div>
                 <h1 className="font-bold text-lg text-gray-900">하동군 스마트 경로당</h1>
                 <p className="text-xs text-gray-500">관리자 시스템</p>

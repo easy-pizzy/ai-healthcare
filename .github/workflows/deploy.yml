@@ -22,11 +22,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build
         env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://rnavyueeztmvvlbzsdac.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_heQinXpY4KG2LixW7g5VPw_mS6r4eCx' }}
           GITHUB_PAGES: 'true'
       # /admin 같은 하위 주소로 바로 들어오거나 새로고침해도 404 없이 열리도록
       # 각 화면 주소에 index.html 복사본을 둡니다. (화면을 추가하면 아래 목록에도 추가)

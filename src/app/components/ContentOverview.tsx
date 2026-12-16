@@ -16,12 +16,13 @@ import {
 /** 대시보드 상단: 문의 · 게시글 운영 현황 */
 export function ContentOverview() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [failed, setFailed] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
 
   useEffect(() => {
     const load = () => {
       listInquiries().then(setInquiries);
-      listPosts().then(setPosts);
+      listPosts().then(rows => { setPosts(rows); setFailed(false); }).catch(() => setFailed(true));
     };
     load();
     return onStoreChange(load);
@@ -31,6 +32,7 @@ export function ContentOverview() {
   const published = (kind: Post['kind']) => posts.filter((p) => p.kind === kind && p.status === 'published').length;
   const drafts = posts.filter((p) => p.status === 'draft').length;
 
+  if (failed) return <p role="alert">게시글 현황을 불러오지 못했습니다.</p>;
   const cards = [
     {
       to: '/admin/inquiries',

@@ -1,19 +1,4 @@
-/**
- * 블로그 · 공지사항 · 문의사항 데이터 저장소
- *
- * 지금은 "임시 저장소"입니다 — 데이터가 이 브라우저(localStorage)에만 저장되어,
- * 다른 컴퓨터나 다른 브라우저에서는 보이지 않습니다.
- *
- * 나중에 Supabase를 연결할 때는 이 파일 안의 함수 내용만 Supabase 호출로 바꾸면 되고,
- * 화면(관리자 페이지, 문의 폼) 코드는 그대로 둘 수 있게 모든 함수를 async로 만들어 두었습니다.
- * 각 함수 위의 [Supabase] 주석이 대략적인 교체 예시입니다.
- *
- * 아래 타입(Post, Inquiry)의 항목은 테이블 컬럼 초안입니다. 확정되면 여기부터 고치세요.
- */
-
-/* ------------------------------------------------------------------ */
-/* 타입 (= 테이블 컬럼 초안)                                             */
-/* ------------------------------------------------------------------ */
+import { db } from './supabase';
 
 export type PostKind = 'blog' | 'notice';
 export type PostStatus = 'draft' | 'published';
@@ -177,16 +162,44 @@ function seedPosts(): Post[] {
   ];
 }
 
-/** [Supabase] supabase.from('posts').select('*').eq('kind', kind).order('created_at', { ascending: false }) */
-export async function listPosts(kind?: PostKind): Promise<Post[]> {
-  const all = readList(POSTS_KEY, seedPosts);
-  return all
-    .filter((p) => !kind || p.kind === kind)
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt));
+function changed() {
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-/** [Supabase] supabase.from('posts').insert(...) 또는 .update(...).eq('id', id) */
+function blogPost(row: any): Post {
+  return { ...row, kind: 'blog', pinned: false, thumbnail: row.thumbnail ?? undefined };
+}
+
+export async function listPosts(kind?: PostKind, publishedOnly = false): Promise<Post[]> {
+  const local = db && kind === 'blog' ? [] : readList<Post>(POSTS_KEY, seedPosts);
+  const posts = local.filter(p => (!kind || p.kind === kind) && (!db || p.kind !== 'blog'));
+  if (db && kind !== 'notice') {
+    const pageSize = 100;
+    for (let start = 0; ; start += pageSize) {
+      let query = db.from('blog_posts').select('*').order('createdAt', { ascending: false })
+        .order('id').range(start, start + pageSize - 1);
+      if (publishedOnly) query = query.eq('status', 'published');
+      const { data, error } = await query;
+      if (error) throw error;
+      posts.push(...data.map(blogPost));
+      if (data.length < pageSize) break;
+    }
+  }
+  return posts.filter(p => !publishedOnly || p.status === 'published')
+    .sort((a,b) => Number(b.pinned) - Number(a.pinned) || Date.parse(b.createdAt) - Date.parse(a.createdAt));
+}
+
 export async function savePost(input: Omit<Post, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Promise<Post> {
+  if (db && input.kind === 'blog') {
+    const { id, title, content, status, thumbnail, author } = input;
+    const row = { title, content, status, thumbnail: thumbnail ?? null, author };
+    const table = db.from('blog_posts');
+    const query = id ? table.update({ ...row, updatedAt: now() }).eq('id', id) : table.insert(row);
+    const { data, error } = await query.select().single();
+    if (error) throw error;
+    changed();
+    return blogPost(data);
+  }
   const all = readList(POSTS_KEY, seedPosts);
   if (input.id) {
     const updated = all.map((p) => (p.id === input.id ? { ...p, ...input, id: p.id, updatedAt: now() } : p));
@@ -198,14 +211,28 @@ export async function savePost(input: Omit<Post, 'id' | 'createdAt' | 'updatedAt
   return post;
 }
 
-/** [Supabase] supabase.from('posts').select('*').eq('id', id).single() */
-export async function getPost(id: string): Promise<Post | undefined> {
-  return readList(POSTS_KEY, seedPosts).find((p) => p.id === id);
+export async function deletePost(post: Post) {
+  if (db && post.kind === 'blog') {
+    const { error } = await db.from('blog_posts').delete().eq('id', post.id).select('id').single();
+    if (error) throw error;
+    changed();
+    return;
+  }
+  writeList(POSTS_KEY, readList(POSTS_KEY, seedPosts).filter(p => p.id !== post.id));
 }
 
-/** [Supabase] supabase.from('posts').delete().eq('id', id) */
-export async function deletePost(id: string): Promise<void> {
-  writeList(POSTS_KEY, readList(POSTS_KEY, seedPosts).filter((p) => p.id !== id));
+// 기존 글은 명시적으로 선택할 때만 임시저장으로 복사한다.
+export async function importBlogs() {
+  if (!db) return;
+  const posts: Post[] = JSON.parse(localStorage.getItem(POSTS_KEY) || '[]');
+  const rows = posts.filter(p => p.kind === 'blog').map(({ id,title,content,thumbnail,author,createdAt,updatedAt }) =>
+    ({ id,title,content,thumbnail: thumbnail ?? null,author,createdAt,updatedAt,status: 'draft' }));
+  if (!rows.length) return alert('이 브라우저에 저장된 블로그 글이 없습니다.');
+  if (!confirm('예시 글을 포함한 ' + rows.length + '건을 Supabase에 임시저장으로 복사할까요? 이미 있는 글은 건너뜁니다.')) return;
+  const { data, error } = await db.from('blog_posts').upsert(rows, { ignoreDuplicates: true }).select('id');
+  if (error) throw error;
+  changed();
+  alert(data.length + '건을 복사했습니다.');
 }
 
 /* ------------------------------------------------------------------ */

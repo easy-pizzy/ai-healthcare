@@ -1,5 +1,6 @@
+import { ServiceLogo } from './ServiceLogo';
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { ArrowUp, Camera, ChevronLeft, Heart, Image as ImageIcon, Menu, Plus, Smile, Trash2 } from 'lucide-react';
+import { ArrowUp, Camera, ChevronLeft, Image as ImageIcon, Menu, Plus, Smile, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 
 /* 카카오톡 대화방 스타일 토큰 */
@@ -75,9 +76,7 @@ function botReply(text: string): { lines: string[]; quick?: string[] } {
 
 function Avatar() {
   return (
-    <div className="flex h-10 w-10 items-center justify-center rounded-[15px] bg-emerald-500 shrink-0">
-      <Heart className="h-5 w-5 text-white" fill="white" />
-    </div>
+    <ServiceLogo className="size-10" />
   );
 }
 

@@ -1,4 +1,5 @@
-import { Heart, Menu, Bell, User } from 'lucide-react';
+import { ServiceLogo } from './ServiceLogo';
+import { Menu, Bell, User } from 'lucide-react';
 
 export function Header() {
   return (
@@ -6,9 +7,7 @@ export function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-3">
-            <div className="bg-emerald-500 p-2 rounded-lg">
-              <Heart className="w-6 h-6 text-white" fill="white" />
-            </div>
+            <ServiceLogo />
             <div>
               <h1 className="font-bold text-lg text-gray-900">하동군 스마트 경로당</h1>
               <p className="text-xs text-gray-500">헬스케어 통합 관리 시스템</p>

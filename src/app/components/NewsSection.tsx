@@ -13,12 +13,13 @@ const BLOG_LIMIT = 3;
 /** 홈 화면: 공지사항 영역 + 블로그 영역 (관리자 화면에서 "게시중"인 글만 노출) */
 export function NewsSection() {
   const [notices, setNotices] = useState<Post[]>([]);
+  const [failed, setFailed] = useState(false);
   const [blogs, setBlogs] = useState<Post[]>([]);
 
   useEffect(() => {
     const load = () => {
       listPosts('notice').then((l) => setNotices(l.filter((p) => p.status === 'published')));
-      listPosts('blog').then((l) => setBlogs(l.filter((p) => p.status === 'published')));
+      listPosts('blog', true).then(rows => { setBlogs(rows); setFailed(false); }).catch(() => setFailed(true));
     };
     load();
     return onStoreChange(load);
@@ -64,7 +65,7 @@ export function NewsSection() {
             desc="어르신 건강 정보와 스마트 경로당 소식을 전해드립니다"
             to="/blog"
           />
-          {blogs.length === 0 ? (
+          {failed ? <p role="alert">블로그를 불러오지 못했습니다.</p> : blogs.length === 0 ? (
             <p className="py-12 text-center text-sm text-gray-500 bg-gray-50 rounded-2xl">등록된 블로그 글이 없습니다.</p>
           ) : (
             <RevealGroup key={blogs.length} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

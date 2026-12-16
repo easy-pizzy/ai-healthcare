@@ -1,7 +1,8 @@
+import { ServiceLogo } from './ServiceLogo';
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { Heart, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
 /* GNB 메뉴 — 순서·이름을 바꾸려면 여기만 고치면 됩니다                    */
@@ -95,9 +96,7 @@ export function SiteHeader() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link to="/" onClick={goSection('top')} className="flex items-center gap-3 min-w-0">
-            <div className="bg-emerald-500 p-2 rounded-lg shrink-0">
-              <Heart className="w-6 h-6 text-white" fill="white" />
-            </div>
+            <ServiceLogo />
             <div className="min-w-0">
               <p className="font-bold text-lg text-gray-900 truncate">하동군 스마트 경로당</p>
               <p className="text-xs text-gray-500">헬스케어 포털</p>
@@ -163,9 +162,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
-              <div className="bg-emerald-500 p-2 rounded-lg">
-                <Heart className="w-5 h-5 text-white" fill="white" />
-              </div>
+              <ServiceLogo />
               <div>
                 <p className="font-bold text-white">하동군 스마트 경로당</p>
                 <p className="text-xs text-gray-400">헬스케어 포털</p>

@@ -39,7 +39,7 @@ export function AdminLogin() {
         <div className="flex flex-col items-center mb-8">
           <ServiceLogo className="size-28 mb-4" />
           <h1 className="text-2xl font-bold text-gray-900">관리자 로그인</h1>
-          <p className="text-sm text-gray-500 mt-1">하동군 스마트 경로당 관리자 시스템</p>
+          <p className="text-sm text-gray-500 mt-1">행복군 스마트 경로당 관리자 시스템</p>
         </div>
 
         <form onSubmit={onSubmit} noValidate className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">

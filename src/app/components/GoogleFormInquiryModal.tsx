@@ -315,7 +315,7 @@ export function GoogleFormInquiryModal({ open, onOpenChange }: Props) {
                     스마트 경로당 문의하기
                   </DialogTitle>
                   <DialogDescription className={`mt-3 text-sm leading-5 ${C.text} whitespace-pre-line`}>
-                    {'하동군 스마트 경로당 헬스케어 시스템에 대한 문의를 남겨주세요.\n영업일 기준 1~2일 내에 담당자가 연락드립니다.'}
+                    {'행복군 스마트 경로당 헬스케어 시스템에 대한 문의를 남겨주세요.\n영업일 기준 1~2일 내에 담당자가 연락드립니다.'}
                   </DialogDescription>
                   <div className="mt-5 -mx-6 border-t border-[#dadce0]" />
                   <p className={`mt-4 text-sm ${C.error}`}>* 표시는 필수 질문임</p>

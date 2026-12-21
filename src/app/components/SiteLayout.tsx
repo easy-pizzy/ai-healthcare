@@ -98,7 +98,7 @@ export function SiteHeader() {
           <Link to="/" onClick={goSection('top')} className="flex items-center gap-3 min-w-0">
             <ServiceLogo />
             <div className="min-w-0">
-              <p className="font-bold text-lg text-gray-900 truncate">하동군 스마트 경로당</p>
+              <p className="font-bold text-lg text-gray-900 truncate">행복군 스마트 경로당</p>
               <p className="text-xs text-gray-500">헬스케어 포털</p>
             </div>
           </Link>
@@ -164,12 +164,12 @@ export function SiteFooter() {
             <div className="flex items-center gap-3 mb-4">
               <ServiceLogo />
               <div>
-                <p className="font-bold text-white">하동군 스마트 경로당</p>
+                <p className="font-bold text-white">행복군 스마트 경로당</p>
                 <p className="text-xs text-gray-400">헬스케어 포털</p>
               </div>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed">
-              하동군 어르신들의 건강하고 행복한 일상을 위한
+              행복군 어르신들의 건강하고 행복한 일상을 위한
               <br />
               스마트 헬스케어 통합 관리 시스템
             </p>
@@ -210,7 +210,7 @@ export function SiteFooter() {
         </div>
 
         <div className="border-t border-gray-800 pt-8">
-          <p className="text-sm text-gray-400 text-center">© 2026 하동군청. All rights reserved.</p>
+          <p className="text-sm text-gray-400 text-center">© 2026 행복군청. All rights reserved.</p>
         </div>
       </div>
     </footer>

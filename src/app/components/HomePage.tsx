@@ -71,11 +71,11 @@ export function HomePage() {
               </div>
               <h1
                 className="text-5xl font-bold text-gray-900 mb-6 leading-tight"
-                aria-label="하동군 어르신들의 건강한 일상을 위한 스마트 케어 시스템"
+                aria-label="행복군 어르신들의 건강한 일상을 위한 스마트 케어 시스템"
               >
                 <Typewriter
                   lines={[
-                    { text: '하동군 어르신들의' },
+                    { text: '행복군 어르신들의' },
                     { text: '건강한 일상을 위한' },
                     { text: '스마트 케어 시스템', className: 'text-emerald-600' },
                   ]}
@@ -339,7 +339,7 @@ export function HomePage() {
                     </div>
                     <div>
                       <p className="text-sm text-emerald-100">위치</p>
-                      <p className="font-medium">경남 하동군 하동읍 군청로 23</p>
+                      <p className="font-medium">경남 행복군 행복읍 군청로 23</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">

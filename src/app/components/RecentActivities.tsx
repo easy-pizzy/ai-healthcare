@@ -14,33 +14,33 @@ const activities: ActivityItem[] = [
     id: '1',
     type: 'alert',
     title: '혈압 이상 감지',
-    description: '정미순 어르신 (하동읍 경로당)',
+    description: '정미순 어르신 (행복읍 경로당)',
     time: '10분 전',
-    center: '하동읍 경로당'
+    center: '행복읍 경로당'
   },
   {
     id: '2',
     type: 'success',
     title: '건강체크 완료',
-    description: '악양면 경로당 - 오늘 32명 체크 완료',
+    description: '행복1면 경로당 - 오늘 32명 체크 완료',
     time: '1시간 전',
-    center: '악양면 경로당'
+    center: '행복1면 경로당'
   },
   {
     id: '3',
     type: 'info',
     title: '신규 어르신 등록',
-    description: '진교면 경로당 - 3명 신규 등록',
+    description: '행복2면 경로당 - 3명 신규 등록',
     time: '2시간 전',
-    center: '진교면 경로당'
+    center: '행복2면 경로당'
   },
   {
     id: '4',
     type: 'check',
     title: '정기 건강검진 예정',
-    description: '금남면 경로당 - 내일 오전 10시',
+    description: '행복3면 경로당 - 내일 오전 10시',
     time: '3시간 전',
-    center: '금남면 경로당'
+    center: '행복3면 경로당'
   },
   {
     id: '5',

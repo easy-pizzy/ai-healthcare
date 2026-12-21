@@ -9,7 +9,7 @@ export function Header() {
           <div className="flex items-center gap-3">
             <ServiceLogo />
             <div>
-              <h1 className="font-bold text-lg text-gray-900">하동군 스마트 경로당</h1>
+              <h1 className="font-bold text-lg text-gray-900">행복군 스마트 경로당</h1>
               <p className="text-xs text-gray-500">헬스케어 통합 관리 시스템</p>
             </div>
           </div>
@@ -43,7 +43,7 @@ export function Header() {
               </div>
               <div className="hidden lg:block">
                 <p className="text-sm font-medium text-gray-900">관리자</p>
-                <p className="text-xs text-gray-500">하동군 보건소</p>
+                <p className="text-xs text-gray-500">행복군 보건소</p>
               </div>
             </div>
             <button className="md:hidden p-2 text-gray-400 hover:text-gray-600">

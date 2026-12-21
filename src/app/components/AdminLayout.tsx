@@ -88,7 +88,7 @@ export function AdminLayout() {
               </button>
               <ServiceLogo />
               <div>
-                <h1 className="font-bold text-lg text-gray-900">하동군 스마트 경로당</h1>
+                <h1 className="font-bold text-lg text-gray-900">행복군 스마트 경로당</h1>
                 <p className="text-xs text-gray-500">관리자 시스템</p>
               </div>
             </div>
@@ -109,7 +109,7 @@ export function AdminLayout() {
                 </div>
                 <div className="hidden sm:block">
                   <p className="text-sm font-medium text-gray-900">관리자</p>
-                  <p className="text-xs text-gray-500">하동군 보건소</p>
+                  <p className="text-xs text-gray-500">행복군 보건소</p>
                 </div>
               </div>
               <button

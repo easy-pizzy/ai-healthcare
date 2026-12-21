@@ -11,7 +11,7 @@ const K = {
   unread: 'text-[#f5d400]',
 };
 
-const ROOM_NAME = '하동군 스마트 경로당 상담';
+const ROOM_NAME = '행복군 스마트 경로당 상담';
 const BOT_NAME = '스마트 경로당 상담봇';
 const CATEGORIES = ['도입문의', '가격문의', '제휴문의', '광고문의', '기타'];
 const EMOJIS = ['😀', '😂', '🥰', '😊', '😉', '😮', '😢', '😭', '😡', '👍', '👏', '🙏', '💪', '🙇', '❤️', '🎉', '🔥', '✨', '👀', '✅', '⭐', '☕', '🌷', '🍀'];
@@ -174,7 +174,7 @@ export function KakaoChatModal({ open, onOpenChange }: Props) {
     started.current = true;
     setMessages([{ id: nextId(), kind: 'system', text: '상담 채팅방에 입장했습니다.', at: new Date() }]);
     runBot(
-      ['안녕하세요! 하동군 스마트 경로당 상담 채팅방입니다 😊', '문의하실 내용을 선택하거나 메시지를 입력해 주세요.\n(운영시간: 평일 09:00~18:00)'],
+      ['안녕하세요! 행복군 스마트 경로당 상담 채팅방입니다 😊', '문의하실 내용을 선택하거나 메시지를 입력해 주세요.\n(운영시간: 평일 09:00~18:00)'],
       CATEGORIES,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps

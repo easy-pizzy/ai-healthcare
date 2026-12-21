@@ -37,7 +37,7 @@ const notices: Notice[] = [
   {
     id: '4',
     title: '5월 활동 우수 경로당 선정',
-    content: '악양면, 진교면 경로당이 이달의 우수 경로당으로 선정되었습니다.',
+    content: '행복1면, 행복2면 경로당이 이달의 우수 경로당으로 선정되었습니다.',
     date: '2026-05-18',
     isPinned: false,
     category: '공지'

@@ -17,9 +17,14 @@ function figmaAssetResolver() {
 }
 
 export default defineConfig({
-  // GitHub Pages(https://easy-pizzy.github.io/ai-healthcare/)에 올릴 때만 하위 경로를 붙입니다.
+  // GitHub Pages(https://easy-pizzy.github.io/<저장소이름>/)에 올릴 때만 하위 경로를 붙입니다.
+  // 저장소 이름은 GitHub 자동 배포가 알려주는 GITHUB_REPOSITORY("계정/저장소")에서 자동으로 가져오므로
+  // ai-healthcare, final-healthcare 등 어느 저장소에 올려도 주소가 맞춰집니다.
   // 로컬 개발(npm run dev)과 일반 빌드에는 영향이 없습니다.
-  base: process.env.GITHUB_PAGES === 'true' ? '/ai-healthcare/' : '/',
+  base:
+    process.env.GITHUB_PAGES === 'true'
+      ? `/${process.env.GITHUB_REPOSITORY?.split('/')[1] || 'ai-healthcare'}/`
+      : '/',
   plugins: [
     figmaAssetResolver(),
     // The React and Tailwind plugins are both required for Make, even if

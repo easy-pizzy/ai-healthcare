@@ -63,7 +63,4 @@ export const router = createBrowserRouter([
     path: '*',
     Component: NotFoundPage
   }
-], {
-  // GitHub Pages 하위 경로(/저장소이름)에서도 주소가 맞도록 설정
-  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
-});
+]);

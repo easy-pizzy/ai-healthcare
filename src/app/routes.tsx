@@ -9,6 +9,7 @@ import { PostManagement } from './pages/PostManagement';
 import { InquiryManagement } from './pages/InquiryManagement';
 import { BlogPage } from './pages/BlogPage';
 import { NoticePage } from './pages/NoticePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 export const router = createBrowserRouter([
   {
@@ -56,6 +57,11 @@ export const router = createBrowserRouter([
         Component: InquiryManagement
       }
     ]
+  },
+  {
+    // 위에 없는 주소는 모두 '페이지를 찾을 수 없어요' 화면으로
+    path: '*',
+    Component: NotFoundPage
   }
 ], {
   // GitHub Pages 하위 경로(/저장소이름)에서도 주소가 맞도록 설정
